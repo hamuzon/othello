@@ -16,28 +16,90 @@ permissions:
   id-token: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# However, do NOT cancel in-progress runs as we want these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    env:
+      GA_MEASUREMENT_ID: G-F8HVYVW05H
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: 'main'
+
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
+
+      - name: Inject Google Analytics 4
+        run: |
+          # google*.html を除外し、既存GA4タグがないHTMLに挿入
+          find . -type f -name "*.html" -not -name "google*.html" \
+            -exec sh -c '
+              for file do
+                if ! grep -q "googletagmanager.com/gtag/js" "$file"; then
+                  sed -i "/<head[^>]*>/a\\
+          <!-- Google tag (gtag.js) -->\\
+          <script async src=\"https://www.googletagmanager.com/gtag/js?id=$GA_MEASUREMENT_ID\"></script>\\
+          <script>\\
+          window.dataLayer = window.dataLayer || [];\\
+          function gtag(){dataLayer.push(arguments);}\\
+          gtag(\"js\", new Date());\\
+          gtag(\"config\", \"$GA_MEASUREMENT_ID\");\\
+          </script>" "$file"
+                fi
+              done
+            ' sh {} +
+
+      - name: Inject FQDN normalization script
+        run: |
+          # 全てのHTMLファイルの<head>直後に挿入
+          find . -type f -name "*.html" -not -name "google*.html" -exec sed -i '/<head[^>]*>/a \  <script>if(window.location.hostname.endsWith(".")){window.location.replace(window.location.href.replace(window.location.hostname,window.location.hostname.slice(0,-1)));}</script>' {} +
+
+      - name: Remove sensitive files from deployment artifact
+        run: |
+          # デプロイ対象から削除
+          rm -rf functions README.md README readme.md license LICENSE LICENSE.txt _redirects.md _redirects
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload entire repository
           path: '.'
+
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for the Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            count=$(gh api \
+              "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length' 2>/dev/null || echo 0)
+            if [ "${count:-0}" -gt 0 ]; then
+              echo "github-pages artifact is available (attempt ${attempt})."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::github-pages artifact was not found after 60 seconds."
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
