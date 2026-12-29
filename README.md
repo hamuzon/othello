@@ -30,20 +30,4 @@ A browser Othello (Reversi) game with a CPU opponent and local two-player mode.
 2. 「この設定で対局開始」を押すと新しい対局が始まります。
 3. 光っているマスをクリック（タップ）すると石を置けます。
 
-## ファイル構成 / Files
-
-| ファイル | 説明 |
-| --- | --- |
-| `index.html` | ゲーム画面 |
-| `style.css` | スタイル |
-| `script.js` | ゲームロジック・CPU 探索・おすすめ手 |
-| `manifest.webmanifest` | PWA マニフェスト |
-| `offline-register.js` / `sw.js` | Service Worker の登録とオフラインキャッシュ |
-| `404.html` | 404 ページ |
-| `_headers` / `_redirects` | Cloudflare Pages 向けヘッダー・リダイレクト設定 |
-| `functions/_middleware.js` | 末尾ドット付きホスト名の正規化 |
-| `.github/workflows/static.yml` | GitHub Pages へのデプロイ |
-
-## ライセンス / License
-
-MIT License（`LICENSE` を参照）
+README By AI
