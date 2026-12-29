@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>404 - ページが見つかりません | オセロ / Othello</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #e9edea;
+      --panel: #f7f9f7;
+      --ink: #17211b;
+      --muted: #5d6d62;
+      --line: #cfd8d0;
+      --accent: #147a4b;
+      --accent-ink: #ffffff;
+      --board: #1a7f4f;
+      --board-2: #177245;
+      --grid: #0d4d2d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101613;
+        --panel: #1a211c;
+        --ink: #edf3ee;
+        --muted: #9fb0a3;
+        --line: #2c3830;
+        --accent: #2ea36a;
+        --board: #166b42;
+        --board-2: #125c38;
+        --grid: #08331e;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", sans-serif;
+      text-align: center;
+    }
+
+    .disc {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #5c5c5c, #101010 62%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: .04em;
+    }
+
+    .board-frame {
+      padding: 15px;
+      background: linear-gradient(145deg, #5b3a22, #3d2716);
+      border-radius: 20px;
+      box-shadow: 0 18px 44px rgba(16, 46, 31, .22), 0 3px 10px rgba(16, 46, 31, .16);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, 72px);
+      gap: 3px;
+      padding: 3px;
+      background: var(--grid);
+      border-radius: 8px;
+    }
+
+    .cell {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--board), var(--board-2));
+    }
+
+    .stone {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      animation: pop .4s ease-out both;
+    }
+
+    .stone.black {
+      background: radial-gradient(circle at 35% 30%, #5c5c5c, #101010 62%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .4);
+    }
+
+    .stone.white {
+      background: radial-gradient(circle at 35% 30%, #fff, #ccd2cc 72%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .32), inset 0 0 0 1px rgba(0, 0, 0, .07);
+    }
+
+    .stone.bad {
+      opacity: .35;
+      animation-delay: .12s;
+    }
+
+    .stone.empty {
+      width: 26%;
+      height: 26%;
+      background: rgba(255, 255, 255, .45);
+      animation: none;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.4); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stone { animation: none; }
+    }
+
+    .code {
+      margin: 4px 0 0;
+      font-size: clamp(2.2rem, 9vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: .04em;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1rem, 4.2vw, 1.25rem);
+      font-weight: 900;
+    }
+
+    p {
+      margin: 0;
+      max-width: 34rem;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 28px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: .95rem;
+      text-decoration: none;
+    }
+
+    .home-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    .home-btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .site-footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="disc" aria-hidden="true">404</div>
+
+  <div class="board-frame">
+    <div class="board" aria-hidden="true">
+      <div class="cell"><span class="stone black"></span></div>
+      <div class="cell"><span class="stone white"></span></div>
+      <div class="cell"><span class="stone white bad"></span></div>
+      <div class="cell"><span class="stone empty"></span></div>
+    </div>
+  </div>
+
+  <p class="code">404</p>
+  <h1>ページが見つかりません</h1>
+  <p>
+    お探しのページは存在しないか、移動した可能性があります。<br />
+    The page you are looking for could not be found.
+  </p>
+  <a class="home-btn" href="./">オセロに戻る / Back to Othello</a>
+
+  <footer class="site-footer" id="footer-copy"></footer>
+
+  <script>
+    (function () {
+      var footerEl = document.getElementById("footer-copy");
+      if (!footerEl) return;
+      var baseYear = 2026;
+      var currentYear = new Date().getFullYear();
+      var yearDisplay = currentYear > baseYear ? baseYear + "~" + currentYear : String(baseYear);
+      var hostname = window.location.hostname.toLowerCase();
+      function isDomain(domain) {
+        return hostname === domain || hostname.slice(-(domain.length + 1)) === "." + domain;
+      }
+      var linkUrl = "";
+      var linkLabel = "";
+      if (hostname === "hamuzon.github.io") {
+        linkUrl = "https://hamuzon.github.io";
+        linkLabel = "@hamuzon";
+      } else if (isDomain("hamusata.f5.si")) {
+        linkUrl = "https://hamusata.f5.si";
+        linkLabel = "@hamusata";
+      } else if (isDomain("hamuzon-jp.f5.si")) {
+        linkUrl = "https://hamuzon-jp.f5.si";
+        linkLabel = "@hamuzon";
+      }
+      var content = "&copy; " + yearDisplay;
+      if (linkUrl) {
+        content += ' <a href="' + linkUrl + '" target="_blank" rel="noopener noreferrer">' + linkLabel + "</a>";
+      }
+      content += " Othello";
+      footerEl.innerHTML = content;
+    })();
+  </script>
+</body>
+</html>
